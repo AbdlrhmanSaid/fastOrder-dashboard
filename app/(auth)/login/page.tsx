@@ -85,9 +85,10 @@ export default function LoginPage() {
               <span>صلاحيات أدمن محمية</span>
             </div>
             <div className="mt-3 flex items-center gap-3 text-sm text-ink-200">
-              <Phone className="h-4 w-4 text-brand-300" />
+              <Phone className="h-4 w-4 shrink-0 text-brand-300" />
+              <span>التوصيل:</span>
               <span className="num" dir="ltr">
-                01016113879
+                01551270329 - 01003845619
               </span>
             </div>
           </div>
