@@ -166,7 +166,7 @@ export default function OrderDetailsPopUp({ order }: { order: any }) {
         <body>
           <div class="invoice-box">
             <div className="header">
-              <h1>FastOrder</h1>
+              <h1>طيور أبو عبده الزغوي</h1>
               <p>رقم الفاتورة: ${order.orderNumber}</p>
               <p>التاريخ: ${new Date(order.createdAt).toLocaleDateString("ar-EG")}</p>
             </div>

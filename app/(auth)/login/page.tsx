@@ -95,7 +95,7 @@ export default function LoginPage() {
         </div>
 
         <p className="text-xs text-ink-400">
-          © 2026 FastOrder — كل الحقوق محفوظة
+          © 2026 طيور أبو عبده الزغوي — كل الحقوق محفوظة
         </p>
       </div>
 

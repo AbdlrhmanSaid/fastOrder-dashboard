@@ -76,12 +76,14 @@ export function Logo({
 
       <div className="leading-tight">
         <span
-          dir="ltr"
-          className={`block font-display text-xl font-bold tracking-tight ${
+          className={`block font-display text-lg font-bold tracking-tight ${
             isDark ? "text-paper" : "text-ink-900"
           }`}
         >
-          Fast<span className={isDark ? "text-brand-300" : "text-brand-700"}>Order</span>
+          طيور{" "}
+          <span className={isDark ? "text-brand-300" : "text-brand-700"}>
+            أبو عبده الزغوي
+          </span>
         </span>
         <span
           className={`mt-1 block text-[11px] font-semibold ${

@@ -17,8 +17,8 @@ const plex = IBM_Plex_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
-  title: "FastOrder Dashboard",
-  description: "FastOrder Management Dashboard",
+  title: "طيور أبو عبده الزغوي — لوحة الإدارة",
+  description: "لوحة إدارة متجر طيور أبو عبده الزغوي",
 };
 
 export default function RootLayout({

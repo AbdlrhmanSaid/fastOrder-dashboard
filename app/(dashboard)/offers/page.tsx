@@ -38,7 +38,7 @@ export default function OffersPage() {
             إدارة العروض
           </h1>
           <p className="mt-1 text-sm text-ink-500">
-            تحكم في العروض الترويجية والخصومات الحالية لـ FastOrder.
+            تحكم في العروض الترويجية والخصومات الحالية لمتجر طيور أبو عبده الزغوي.
           </p>
         </div>
         <OfferPopUp />
