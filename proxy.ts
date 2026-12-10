@@ -22,33 +22,13 @@ const base64UrlToBytes = (value: string) => {
 const decodeJsonSegment = (segment: string) =>
   JSON.parse(decoder.decode(base64UrlToBytes(segment)));
 
-// التحقق من صحة التوكن (توقيع HS256 + صلاحية exp) لا من مجرد وجود الكوكي
-const isTokenValid = async (token?: string) => {
-  const secret = process.env.JWT_SECRET;
-  if (!token || !secret) return false;
-
+const hasValidJwtStructureAndExp = (token: string) => {
   const [headerPart, payloadPart, signaturePart] = token.split(".");
   if (!headerPart || !payloadPart || !signaturePart) return false;
 
   try {
     const header = decodeJsonSegment(headerPart);
     if (header?.alg !== "HS256") return false;
-
-    const key = await crypto.subtle.importKey(
-      "raw",
-      encoder.encode(secret),
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["verify"],
-    );
-
-    const signatureValid = await crypto.subtle.verify(
-      "HMAC",
-      key,
-      base64UrlToBytes(signaturePart),
-      encoder.encode(`${headerPart}.${payloadPart}`),
-    );
-    if (!signatureValid) return false;
 
     const payload = decodeJsonSegment(payloadPart);
     if (typeof payload?.exp !== "number") return false;
@@ -57,6 +37,64 @@ const isTokenValid = async (token?: string) => {
   } catch {
     return false;
   }
+};
+
+const verifyWithLocalSecret = async (token: string, secret: string) => {
+  const [headerPart, payloadPart, signaturePart] = token.split(".");
+  try {
+    const key = await crypto.subtle.importKey(
+      "raw",
+      encoder.encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"],
+    );
+
+    return await crypto.subtle.verify(
+      "HMAC",
+      key,
+      base64UrlToBytes(signaturePart),
+      encoder.encode(`${headerPart}.${payloadPart}`),
+    );
+  } catch {
+    return false;
+  }
+};
+
+// التحقق من صلاحية التوكن عبر الباك إند لأن JWT_SECRET يخص السيرفر وليس الداشبورد
+const isTokenValid = async (token?: string) => {
+  if (!token || !hasValidJwtStructureAndExp(token)) return false;
+
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/+$/, "");
+  if (apiUrl) {
+    try {
+      const headers = { Authorization: `Bearer ${token}` };
+      let res = await fetch(`${apiUrl}/auth/verify`, {
+        headers,
+        cache: "no-store",
+        signal: AbortSignal.timeout(5000),
+      });
+
+      if (res.status === 404) {
+        res = await fetch(`${apiUrl}/orders`, {
+          headers,
+          cache: "no-store",
+          signal: AbortSignal.timeout(5000),
+        });
+      }
+
+      if (res.ok) return true;
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        return false;
+      }
+    } catch {
+      return false;
+    }
+  }
+
+  const secret = process.env.JWT_SECRET;
+  if (!secret) return false;
+  return verifyWithLocalSecret(token, secret);
 };
 
 export async function proxy(request: NextRequest) {

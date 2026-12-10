@@ -46,7 +46,8 @@ export default function LoginPage() {
       setAuth(response.data.user, response.data.token);
 
       toast.success("تم تسجيل الدخول بنجاح!");
-      router.push("/");
+      router.replace("/");
+      router.refresh();
     } catch (error: any) {
       const message =
         error.response?.data?.message || "بيانات الدخول غير صحيحة";
