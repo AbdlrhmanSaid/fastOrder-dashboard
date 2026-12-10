@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { IBM_Plex_Sans_Arabic, Reem_Kufi } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import ReactQueryProvider from "@/lib/react-query";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
+const reem = Reem_Kufi({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-reem",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const plex = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-plex",
 });
 
 export const metadata: Metadata = {
@@ -26,11 +28,19 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl">
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+      <body className={`${reem.variable} ${plex.variable} antialiased`}>
         <ReactQueryProvider>{children}</ReactQueryProvider>
-        <Toaster position="top-center" />
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            style: {
+              background: "#fffdf7",
+              color: "#1c2a22",
+              border: "1px solid #dcd5c4",
+              borderRadius: "6px",
+            },
+          }}
+        />
       </body>
     </html>
   );

@@ -8,19 +8,13 @@ import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import api from "@/lib/axios";
 import { useAuthStore } from "@/store/useAuthStore";
+import { Logo } from "@/components/admin/Logo";
 
 // مكونات Shadcn
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Loader2 } from "lucide-react"; // أيقونة تحميل
+import { Loader2, Phone, ShieldCheck, Truck } from "lucide-react";
 
 // 1. تحديد قواعد التحقق (Validation)
 const loginSchema = z.object({
@@ -63,60 +57,131 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 p-4">
-      <Card className="w-full max-w-md shadow-lg">
-        <CardHeader className="space-y-1 text-center">
-          <CardTitle className="text-2xl font-bold">تسجيل الدخول</CardTitle>
-          <CardDescription>لوحة تحكم إدارة FastOrder</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-            {/* حقل اسم المستخدم */}
-            <div className="space-y-2">
-              <Label htmlFor="username">اسم المستخدم</Label>
-              <Input
-                id="username"
-                placeholder="admin"
-                {...register("username")}
-                className={errors.username ? "border-red-500" : ""}
-              />
-              {errors.username && (
-                <p className="text-xs text-red-500">
-                  {errors.username.message}
-                </p>
-              )}
-            </div>
+    <div className="grid min-h-screen bg-paper lg:grid-cols-[1fr_1.1fr]">
+      {/* لوحة العلامة */}
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-ink-900 p-10 text-paper lg:flex">
+        <Logo variant="dark" subtitle="لوحة إدارة المتجر" />
 
-            {/* حقل كلمة المرور */}
-            <div className="space-y-2">
-              <Label htmlFor="password">كلمة المرور</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="••••••••"
-                {...register("password")}
-                className={errors.password ? "border-red-500" : ""}
-              />
-              {errors.password && (
-                <p className="text-xs text-red-500">
-                  {errors.password.message}
-                </p>
-              )}
-            </div>
+        <div>
+          <span className="stamp border-brand-300 text-brand-300">
+            طازج يوميًا
+          </span>
+          <h1 className="mt-5 font-display text-4xl font-bold leading-[1.2] text-paper">
+            كل طلبات السوق
+            <span className="block">في تذكرة واحدة</span>
+          </h1>
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-300">
+            تابع الطلبات، حدّث المنتجات والمناطق، واطبع الفواتير من مكان واحد.
+          </p>
 
-            <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 text-white" disabled={isLoading}>
-              {isLoading ? (
-                <>
-                  <Loader2 className="ml-2 h-4 w-4 animate-spin" />
-                  جاري التحقق...
-                </>
-              ) : (
-                "دخول"
-              )}
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
+          <div className="mt-8 border-t border-ink-700 pt-5">
+            <div className="flex items-center gap-3 text-sm text-ink-200">
+              <Truck className="h-4 w-4 text-brand-300" />
+              <span>تتبع التوصيل لكل منطقة</span>
+            </div>
+            <div className="mt-3 flex items-center gap-3 text-sm text-ink-200">
+              <ShieldCheck className="h-4 w-4 text-brand-300" />
+              <span>صلاحيات أدمن محمية</span>
+            </div>
+            <div className="mt-3 flex items-center gap-3 text-sm text-ink-200">
+              <Phone className="h-4 w-4 text-brand-300" />
+              <span className="num" dir="ltr">
+                01016113879
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <p className="text-xs text-ink-400">
+          © 2026 FastOrder — كل الحقوق محفوظة
+        </p>
+      </div>
+
+      {/* نموذج الدخول */}
+      <div className="flex items-center justify-center px-4 py-10">
+        <div className="w-full max-w-md">
+          <div className="mb-6 lg:hidden">
+            <Logo variant="light" subtitle="لوحة إدارة المتجر" />
+          </div>
+
+          <div className="ticket p-6 md:p-7">
+            <span className="stamp border-ink-400 text-ink-600">
+              دخول الإدارة
+            </span>
+            <h2 className="mt-4 font-display text-2xl font-bold text-ink-900">
+              تسجيل الدخول
+            </h2>
+            <p className="mt-1 text-sm text-ink-500">
+              ادخل بحساب الأدمن لإدارة الطلبات والمنتجات.
+            </p>
+
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className="mt-6 flex flex-col gap-4"
+            >
+              {/* حقل اسم المستخدم */}
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="username">اسم المستخدم</Label>
+                <Input
+                  id="username"
+                  placeholder="admin"
+                  autoComplete="username"
+                  {...register("username")}
+                  aria-invalid={!!errors.username}
+                  className={`h-11 rounded-[4px] border-line bg-surface ${
+                    errors.username ? "border-brand-500" : ""
+                  }`}
+                />
+                {errors.username && (
+                  <p className="text-xs font-semibold text-brand-700">
+                    {errors.username.message}
+                  </p>
+                )}
+              </div>
+
+              {/* حقل كلمة المرور */}
+              <div className="flex flex-col gap-2">
+                <Label htmlFor="password">كلمة المرور</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  autoComplete="current-password"
+                  {...register("password")}
+                  aria-invalid={!!errors.password}
+                  className={`h-11 rounded-[4px] border-line bg-surface ${
+                    errors.password ? "border-brand-500" : ""
+                  }`}
+                />
+                {errors.password && (
+                  <p className="text-xs font-semibold text-brand-700">
+                    {errors.password.message}
+                  </p>
+                )}
+              </div>
+
+              <Button
+                type="submit"
+                disabled={isLoading}
+                className="mt-2 h-11 rounded-[4px] border border-ink-900 bg-brand-700 font-bold text-white shadow-[3px_3px_0_#1c2a22] transition-all duration-150 hover:-translate-x-[1px] hover:-translate-y-[1px] hover:bg-brand-800 hover:shadow-[4px_4px_0_#1c2a22]"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="ml-2 h-4 w-4 animate-spin" />
+                    جاري التحقق...
+                  </>
+                ) : (
+                  "دخول"
+                )}
+              </Button>
+            </form>
+          </div>
+
+          <p className="mt-6 text-center text-xs text-ink-400">
+            بيانات الدخول تُدار من صفحة الحسابات بعد تسجيل الدخول.
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

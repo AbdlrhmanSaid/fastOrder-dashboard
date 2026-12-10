@@ -18,7 +18,7 @@ const ProductsPopUp = () => {
   return (
     <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-blue-600">
+        <Button className="bg-brand-600">
           <Plus className="ml-2 h-4 w-4" /> إضافة منتج جديد
         </Button>
       </DialogTrigger>

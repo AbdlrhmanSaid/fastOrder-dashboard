@@ -28,11 +28,17 @@ export default function OffersPage() {
   return (
     <div className="space-y-8 animate-in fade-in duration-700" dir="rtl">
       {/* الرأس - Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div className="flex flex-col justify-between gap-4 border-b border-line pb-5 md:flex-row md:items-end">
         <div>
-          <h2 className="text-3xl font-black text-slate-900 tracking-tight">إدارة العروض</h2>
-          <p className="text-slate-500 font-medium mt-1">
-            تحكم في العروض الترويجية والخصومات الحالية لـ FastOrder
+          <div className="flex items-center gap-2.5">
+            <span className="h-[2px] w-7 bg-brand-700" />
+            <p className="text-xs font-bold text-brand-700">عروض الموسم</p>
+          </div>
+          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-ink-900">
+            إدارة العروض
+          </h1>
+          <p className="mt-1 text-sm text-ink-500">
+            تحكم في العروض الترويجية والخصومات الحالية لـ FastOrder.
           </p>
         </div>
         <OfferPopUp />
@@ -43,7 +49,7 @@ export default function OffersPage() {
             {offers?.map((offer: any) => (
               <Card
                 key={offer._id}
-                className="group overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 bg-white rounded-3xl"
+                className="group ticket ticket-hover overflow-hidden py-0"
               >
                 <div className="flex flex-col md:flex-row h-full min-h-[220px]">
                   {/* قسم الصورة - Left Side */}
@@ -54,12 +60,9 @@ export default function OffersPage() {
                       fill
                       className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-r from-white via-transparent to-transparent md:hidden" />
-                    <div className="absolute inset-0 bg-gradient-to-l from-white via-transparent to-transparent hidden md:block" />
-                    
-                    <div className="absolute top-3 right-3">
-                      <span className="bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-lg text-[11px] font-bold flex items-center gap-1.5 shadow-sm">
-                        <Tag className="w-3.5 h-3.5" /> عرض خاص
+                    <div className="absolute right-3 top-3">
+                      <span className="stamp border-brand-700 bg-surface text-brand-700">
+                        <Tag className="h-3.5 w-3.5" /> عرض خاص
                       </span>
                     </div>
                   </div>
@@ -67,8 +70,8 @@ export default function OffersPage() {
                   {/* قسم التفاصيل - Right Side */}
                   <CardContent className="flex-1 p-6 flex flex-col justify-between relative z-10">
                     <div className="space-y-3">
-                      <div className="flex justify-between items-start">
-                        <h3 className="text-xl font-black text-slate-900 line-clamp-1 tracking-tight">
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="line-clamp-1 font-display text-xl font-bold tracking-tight text-ink-900">
                           {offer.title}
                         </h3>
 
@@ -78,7 +81,7 @@ export default function OffersPage() {
                             <Button
                               variant="ghost"
                               size="icon"
-                              className="text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors h-8 w-8 rounded-lg"
+                              className="h-8 w-8 rounded-[3px] text-ink-400 transition-colors hover:bg-brand-50 hover:text-brand-700"
                             >
                               <Trash2 className="h-4 w-4" />
                             </Button>
@@ -108,7 +111,7 @@ export default function OffersPage() {
                         </AlertDialog>
                       </div>
 
-                      <p className="text-slate-500 text-[14px] leading-relaxed line-clamp-2">
+                      <p className="line-clamp-2 text-sm leading-relaxed text-ink-500">
                         {offer.description}
                       </p>
 
@@ -118,7 +121,7 @@ export default function OffersPage() {
                           {offer.includedItems.map((item: any, idx: number) => (
                             <span
                               key={idx}
-                              className="bg-slate-50 text-slate-700 px-2.5 py-1 rounded-md text-[11px] border border-slate-200 font-semibold"
+                              className="rounded-[3px] border border-line bg-paper px-2.5 py-1 text-[11px] font-semibold text-ink-700"
                             >
                               {item.name || item}
                             </span>
@@ -127,11 +130,11 @@ export default function OffersPage() {
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-slate-100 pt-5 mt-5">
+                    <div className="mt-5 flex items-center justify-between border-t border-dashed border-line pt-5">
                       <div className="flex flex-col">
-                        <span className="text-[28px] font-black text-indigo-600 leading-none tracking-tight">
+                        <span className="num font-display text-[28px] font-bold leading-none tracking-tight text-ink-900">
                           {offer.price}
-                          <span className="text-xs font-bold mr-1.5 text-slate-400 uppercase">
+                          <span className="mr-1.5 text-xs font-bold text-ink-400">
                             ج.م
                           </span>
                         </span>
@@ -148,14 +151,14 @@ export default function OffersPage() {
         </div>
 
       {offers?.length === 0 && !isLoading && (
-        <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 shadow-sm">
-          <div className="bg-slate-50 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-5 border border-slate-100">
-            <Gift className="h-8 w-8 text-slate-400" strokeWidth={1.5} />
+        <div className="ticket mx-auto max-w-xl p-12 text-center">
+          <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-[4px] border border-line bg-paper">
+            <Gift className="h-7 w-7 text-ink-400" strokeWidth={1.5} />
           </div>
-          <h3 className="text-xl font-black text-slate-900 tracking-tight">
+          <h2 className="font-display text-xl font-bold tracking-tight text-ink-900">
             قائمة العروض فارغة
-          </h3>
-          <p className="text-slate-500 font-medium max-w-xs mx-auto mt-2">
+          </h2>
+          <p className="mx-auto mt-2 max-w-xs text-sm text-ink-500">
             لم تقم بإضافة أي عروض بعد. اضغط على زر "إضافة عرض جديد" للبدء.
           </p>
         </div>

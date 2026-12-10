@@ -13,13 +13,13 @@ export const createArea = async (areaData: {
   return data;
 };
 
-// export const updateArea = async (
-//   id: string,
-//   areaData: { name: string; deliveryPrice: number; isAvailable?: boolean },
-// ) => {
-//   const { data } = await api.put(`/areas/${id}`, areaData);
-//   return data;
-// };
+export const updateArea = async (
+  id: string,
+  areaData: { name: string; deliveryPrice: number },
+) => {
+  const { data } = await api.put(`/areas/${id}`, areaData);
+  return data;
+};
 
 export const deleteArea = async (id: string) => {
   const { data } = await api.delete(`/areas/${id}`);

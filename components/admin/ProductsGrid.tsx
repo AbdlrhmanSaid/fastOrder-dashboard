@@ -31,20 +31,21 @@ const ProductsGrid = () => {
   return (
     <>
       {products?.length === 0 && (
-        <div className="text-center py-20 bg-white rounded-3xl border border-slate-200 shadow-sm">
-          <div className="bg-slate-50 w-20 h-20 rounded-2xl flex items-center justify-center mx-auto mb-5 border border-slate-100">
-            <ShoppingBag className="h-8 w-8 text-slate-400" strokeWidth={1.5} />
+        <div className="ticket mx-auto max-w-xl p-12 text-center">
+          <div className="mx-auto mb-5 grid h-16 w-16 place-items-center rounded-[4px] border border-line bg-paper">
+            <ShoppingBag className="h-7 w-7 text-ink-400" strokeWidth={1.5} />
           </div>
-          <h3 className="text-xl font-black text-slate-900 tracking-tight">
+          <h2 className="font-display text-xl font-bold tracking-tight text-ink-900">
             قائمة المنتجات فارغة
-          </h3>
-          <p className="text-slate-500 font-medium max-w-xs mx-auto mt-2">
-            لم تقم بإضافة أي منتجات بعد. اضغط على زر "إضافة منتج جديد" للبدء.
+          </h2>
+          <p className="mx-auto mt-2 max-w-xs text-sm text-ink-500">
+            لم تقم بإضافة أي منتجات بعد. اضغط على زر &quot;إضافة منتج جديد&quot;
+            للبدء.
           </p>
         </div>
       )}
-      <motion.div 
-        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+      <motion.div
+        className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
       >
@@ -52,16 +53,13 @@ const ProductsGrid = () => {
           {products?.map((product: any, idx: number) => (
             <motion.div
               key={product._id}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              transition={{ delay: idx * 0.05, duration: 0.3 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ delay: idx * 0.04, duration: 0.25 }}
               layout
             >
-              <ProductCard
-                product={product}
-                onDelete={deleteProduct}
-              />
+              <ProductCard product={product} onDelete={deleteProduct} />
             </motion.div>
           ))}
         </AnimatePresence>
@@ -87,71 +85,87 @@ const ProductCard = ({
 
   return (
     <Card
-      className={`group h-full flex flex-col overflow-hidden border border-slate-200 shadow-sm hover:shadow-xl transition-all duration-300 bg-white rounded-3xl ${
-        !product.inStock ? "opacity-70 grayscale-[0.3]" : ""
+      className={`ticket ticket-hover h-full gap-0 overflow-hidden py-0 ${
+        !product.inStock ? "opacity-75" : ""
       }`}
     >
-      <div className="relative h-56 w-full overflow-hidden bg-slate-50/50">
+      <div className="relative h-52 w-full overflow-hidden border-b border-line bg-paper-deep">
         <Image
           src={product.images?.[0] || product.image || ""}
           alt={product.name}
           fill
-          className="object-contain p-4 transition-transform duration-700 group-hover:scale-105"
+          className="object-contain p-4 transition-transform duration-500 group-hover:scale-105"
         />
         {!product.inStock && (
-          <div className="absolute inset-0 bg-white/40 backdrop-blur-sm flex items-center justify-center">
-            <span className="bg-red-500 text-white px-4 py-1.5 rounded-xl text-sm font-bold shadow-lg">
+          <div className="absolute inset-0 flex items-center justify-center bg-surface/70">
+            <span className="stamp rotate-[-6deg] border-2 border-brand-700 bg-surface px-4 py-1.5 text-brand-700">
               غير متوفر
             </span>
           </div>
         )}
         {product.images?.length > 1 && (
-          <div className="absolute bottom-3 right-3 bg-slate-900/60 backdrop-blur-md text-white text-[11px] px-2.5 py-1 rounded-lg font-bold">
+          <div className="num absolute bottom-3 right-3 rounded-[3px] border border-line bg-surface/95 px-2 py-1 text-[11px] font-bold text-ink-600">
             {product.images.length} صور
           </div>
         )}
-        <div className="absolute top-3 left-3 bg-white/90 backdrop-blur-md px-3.5 py-1.5 rounded-xl shadow-sm text-sm font-black text-blue-600 border border-slate-200/50">
-          {product.price} <span className="text-[10px] text-slate-500 uppercase font-bold">ج.م / {product.unit}</span>
+        <div className="num absolute left-3 top-3 rounded-[3px] border border-line bg-surface px-3 py-1.5 text-sm font-bold text-ink-900 shadow-ticket">
+          {product.price}{" "}
+          <span className="text-[10px] font-semibold text-ink-400">
+            ج.م / {product.unit}
+          </span>
         </div>
       </div>
-      <CardHeader className="flex flex-row items-center justify-between pb-3 pt-5 px-6">
-        <CardTitle className="text-xl font-black text-slate-900 line-clamp-1 tracking-tight">{product.name}</CardTitle>
+      <CardHeader className="flex flex-row items-center justify-between px-5 pb-2 pt-4">
+        <CardTitle className="line-clamp-1 font-display text-lg font-bold text-ink-900">
+          {product.name}
+        </CardTitle>
         <Switch
-          className="flex-row-reverse shadow-sm data-[state=checked]:bg-blue-600"
+          className="flex-row-reverse data-[state=checked]:bg-brand-700"
           checked={product.inStock}
           onCheckedChange={toggleStock}
         />
       </CardHeader>
-      <CardContent className="px-6 pb-5 flex-1">
-        <p className="text-sm font-medium text-slate-500">
+      <CardContent className="flex-1 px-5 pb-4">
+        <p className="text-sm text-ink-500">
           {product.inStock ? "المنتج متاح للطلب" : "المنتج غير متاح حالياً"}
         </p>
       </CardContent>
-      <CardFooter className="flex justify-between border-t border-slate-100 p-5 bg-slate-50/50 mt-auto">
+      <CardFooter className="mt-auto flex justify-between border-t border-line bg-paper/60 p-3">
         <EditProductPopUp product={product} />
 
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" size="sm" className="text-slate-400 font-semibold hover:text-red-600 hover:bg-red-50 rounded-xl px-3 transition-colors">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="rounded-[3px] px-3 font-semibold text-ink-400 transition-colors hover:bg-brand-50 hover:text-brand-700"
+            >
               <Trash2 className="ml-1.5 h-4 w-4" /> حذف
             </Button>
           </AlertDialogTrigger>
-          <AlertDialogContent className="text-right bg-white border-slate-200 rounded-2xl" dir="rtl">
+          <AlertDialogContent
+            className="rounded-[4px] border-line bg-surface text-right"
+            dir="rtl"
+          >
             <AlertDialogHeader>
-              <AlertDialogTitle className="text-slate-900 font-black">هل أنت متأكد تماماً؟</AlertDialogTitle>
-              <AlertDialogDescription className="text-slate-500 font-medium leading-relaxed">
-                سيتم حذف المنتج "{product.name}" نهائياً من القائمة ولا يمكن
-                التراجع عن هذا الإجراء.
+              <AlertDialogTitle className="text-right font-display text-ink-900">
+                هل أنت متأكد تماماً؟
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-right leading-relaxed text-ink-500">
+                سيتم حذف المنتج &quot;{product.name}&quot; نهائياً من القائمة
+                ولا يمكن التراجع عن هذا الإجراء.
               </AlertDialogDescription>
             </AlertDialogHeader>
-            <AlertDialogFooter className="flex gap-2 flex-row-reverse mt-4">
+            <AlertDialogFooter className="mt-4 flex flex-row-reverse gap-2">
               <AlertDialogAction
                 onClick={() => onDelete(product._id)}
-                className="bg-red-600 hover:bg-red-700 font-bold shadow-sm"
+                className="rounded-[3px] border border-brand-800 bg-brand-700 font-bold text-white hover:bg-brand-800"
               >
                 تأكيد الحذف
               </AlertDialogAction>
-              <AlertDialogCancel className="mt-0 bg-white border-slate-200 text-slate-700 font-semibold hover:bg-slate-50">إلغاء</AlertDialogCancel>
+              <AlertDialogCancel className="mt-0 rounded-[3px] border-line bg-surface font-semibold text-ink-700 hover:bg-paper">
+                إلغاء
+              </AlertDialogCancel>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>

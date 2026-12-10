@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   getOrders,
   updateOrderStatus,
+  updateOrderItems,
   deleteOrder,
   deleteAllOrders,
 } from "@/services/orderService";
@@ -23,6 +24,25 @@ export const useOrders = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders"] });
       toast.success("تم تحديث الحالة بنجاح");
+    },
+  });
+
+  const itemsMutation = useMutation({
+    mutationFn: ({
+      orderNumber,
+      items,
+    }: {
+      orderNumber: string;
+      items: { itemId: string; actualQuantity: number }[];
+    }) => updateOrderItems(orderNumber, items),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["orders"] });
+      toast.success("تم حفظ الكميات الفعلية وإعادة حساب الإجمالي");
+    },
+    onError: (error: any) => {
+      toast.error(
+        error.response?.data?.message || "فشل حفظ الكميات الفعلية",
+      );
     },
   });
 
@@ -53,6 +73,8 @@ export const useOrders = () => {
     isLoading: ordersQuery.isLoading,
     updateStatus: statusMutation.mutate,
     isUpdating: statusMutation.isLoading,
+    updateItems: itemsMutation.mutate,
+    isUpdatingItems: itemsMutation.isLoading,
     deleteOrder: deleteMutation.mutate,
     isDeleting: deleteMutation.isLoading,
     deleteAllOrders: deleteAllMutation.mutate,

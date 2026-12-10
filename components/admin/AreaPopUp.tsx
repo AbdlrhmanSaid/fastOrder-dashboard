@@ -57,14 +57,14 @@ const AreaPopUp = () => {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button className="bg-blue-600 hover:bg-blue-700">
+        <Button className="bg-brand-600 hover:bg-brand-700">
           <Plus className="ml-2 h-4 w-4" /> إضافة منطقة جديدة
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[400px]">
         <DialogHeader>
           <DialogTitle className="text-right flex items-center gap-2">
-            <MapPinned className="h-5 w-5 text-blue-600" />
+            <MapPinned className="h-5 w-5 text-brand-600" />
             إضافة منطقة توصيل جديدة
           </DialogTitle>
         </DialogHeader>
@@ -103,7 +103,7 @@ const AreaPopUp = () => {
 
           <Button
             type="submit"
-            className="w-full bg-blue-600"
+            className="w-full bg-brand-600"
             disabled={isMutating}
           >
             {isMutating ? (

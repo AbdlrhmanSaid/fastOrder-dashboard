@@ -1,18 +1,25 @@
 "use client";
 
+import Link from "next/link";
 import { useOrders } from "@/hooks/useOrders";
 import { useProducts } from "@/hooks/useProducts";
 import { useAreas } from "@/hooks/useAreas";
 import {
-  DollarSign,
-  ShoppingBag,
-  MapPinned,
+  ArrowLeft,
   Clock,
+  DollarSign,
+  MapPinned,
   PackageCheck,
+  ShoppingBag,
   TrendingUp,
-  Activity
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+} from "@/components/ui/card";
 import { motion } from "framer-motion";
 import {
   AreaChart,
@@ -22,21 +29,35 @@ import {
   CartesianGrid,
   Tooltip,
   ResponsiveContainer,
-  BarChart,
-  Bar,
-  Legend
 } from "recharts";
-import { format, parseISO } from "date-fns";
+import { format, isSameDay, startOfDay, subDays } from "date-fns";
 import { ar } from "date-fns/locale";
 
+const statusStyles: Record<string, string> = {
+  معلق: "bg-amber-100 text-amber-700",
+  "بانتظار تأكيد العميل": "bg-orange-100 text-orange-700",
+  "يتم التحضير": "bg-blue-100 text-blue-700",
+  "خرج للتوصيل": "bg-purple-100 text-purple-700",
+  وصل: "bg-emerald-100 text-emerald-700",
+  ملغي: "bg-red-100 text-red-700",
+};
+
+const money = (value: number) => value.toLocaleString("ar-EG");
+
 export default function DashboardPage() {
-  const { orders } = useOrders();
-  const { products } = useProducts();
+  const { orders, isLoading: isLoadingOrders } = useOrders();
+  const { products, isLoading: isLoadingProducts } = useProducts();
   const { areas } = useAreas();
 
-  // حسابات سريعة
-  const totalSales =
-    orders?.reduce((acc: number, order: any) => acc + order.totalAmount, 0) || 0;
+  const isLoading = isLoadingOrders || isLoadingProducts;
+  const validOrders = (orders ?? []).filter(
+    (order: any) => order.status !== "ملغي",
+  );
+
+  const totalSales = validOrders.reduce(
+    (acc: number, order: any) => acc + (order.totalAmount || 0),
+    0,
+  );
   const pendingOrders =
     orders?.filter((order: any) => order.status === "معلق").length || 0;
   const completedOrders =
@@ -45,11 +66,12 @@ export default function DashboardPage() {
   const stats = [
     {
       title: "إجمالي المبيعات",
-      value: `${totalSales.toLocaleString()} ج.م`,
+      value: `${money(totalSales)} ج.م`,
       icon: DollarSign,
-      color: "text-blue-600",
-      bg: "bg-blue-50",
-      border: "border-blue-100",
+      color: "text-brand-600",
+      bg: "bg-brand-50",
+      border: "border-brand-100",
+      accent: "bg-brand-500",
     },
     {
       title: "طلبات معلقة",
@@ -58,6 +80,7 @@ export default function DashboardPage() {
       color: "text-amber-600",
       bg: "bg-amber-50",
       border: "border-amber-100",
+      accent: "bg-amber-500",
     },
     {
       title: "طلبات مكتملة",
@@ -66,165 +89,289 @@ export default function DashboardPage() {
       color: "text-emerald-600",
       bg: "bg-emerald-50",
       border: "border-emerald-100",
+      accent: "bg-emerald-500",
     },
     {
       title: "إجمالي المنتجات",
       value: products?.length || 0,
       icon: ShoppingBag,
-      color: "text-violet-600",
-      bg: "bg-violet-50",
-      border: "border-violet-100",
+      color: "text-stone-600",
+      bg: "bg-stone-100",
+      border: "border-stone-200",
+      accent: "bg-stone-400",
     },
   ];
 
-  // تحضير بيانات الرسم البياني للمبيعات (مبيعات آخر 7 أيام - بيانات تجريبية أو حقيقية إن وجدت)
-  // سنقوم بتجميع الطلبات حسب التاريخ إذا كانت متوفرة
-  const salesDataMap: Record<string, number> = {};
-  orders?.forEach((order: any) => {
-    if (order.createdAt) {
-      const date = format(new Date(order.createdAt), "dd MMM", { locale: ar });
-      salesDataMap[date] = (salesDataMap[date] || 0) + order.totalAmount;
-    }
+  // مبيعات آخر 7 أيام من الطلبات الفعلية (بدون الملغية)
+  const chartData = Array.from({ length: 7 }, (_, index) => {
+    const day = startOfDay(subDays(new Date(), 6 - index));
+
+    return {
+      date: format(day, "dd MMM", { locale: ar }),
+      sales: validOrders
+        .filter(
+          (order: any) =>
+            order.createdAt && isSameDay(new Date(order.createdAt), day),
+        )
+        .reduce((acc: number, order: any) => acc + (order.totalAmount || 0), 0),
+    };
   });
 
-  const chartData = Object.keys(salesDataMap).length > 0 
-    ? Object.keys(salesDataMap).map(date => ({ date, sales: salesDataMap[date] })).slice(-7)
-    : [
-        { date: "السبت", sales: 1200 },
-        { date: "الأحد", sales: 1900 },
-        { date: "الإثنين", sales: 800 },
-        { date: "الثلاثاء", sales: 2400 },
-        { date: "الأربعاء", sales: 1500 },
-        { date: "الخميس", sales: 3200 },
-        { date: "الجمعة", sales: 4100 },
-      ];
-
+  const hasSales = chartData.some((day) => day.sales > 0);
   const recentOrders = orders?.slice(0, 5) || [];
 
+  if (isLoading) {
+    return (
+      <div className="space-y-8" dir="rtl">
+        <div className="h-28 animate-pulse rounded-[4px] border border-line bg-surface" />
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div
+              key={index}
+              className="h-32 animate-pulse rounded-[4px] border border-line bg-surface"
+            />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 gap-8 xl:grid-cols-3">
+          <div className="h-96 animate-pulse rounded-[4px] border border-line bg-surface xl:col-span-2" />
+          <div className="h-96 animate-pulse rounded-[4px] border border-line bg-surface" />
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="space-y-8 font-sans" dir="rtl">
+    <div className="space-y-8" dir="rtl">
       {/* الرأس */}
-      <motion.div 
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200 shadow-sm"
-      >
+      <div className="ticket flex flex-col justify-between gap-5 p-5 md:flex-row md:items-center md:p-6">
         <div>
-          <h1 className="text-3xl font-black text-slate-800 tracking-tight flex items-center gap-3">
-            لوحة القيادة 
-            <Activity className="text-blue-500 w-8 h-8" />
+          <div className="flex items-center gap-2.5">
+            <span className="h-[2px] w-7 bg-brand-700" />
+            <p className="text-xs font-bold text-brand-700">لوحة التحكم</p>
+          </div>
+          <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-ink-900 md:text-3xl">
+            لوحة القيادة
           </h1>
-          <p className="text-slate-500 mt-2 font-medium">مرحباً بك، إليك ملخص أداء المتجر اليوم.</p>
+          <p className="mt-1 text-sm text-ink-500">
+            نظرة سريعة على أداء المتجر وطلباته.
+          </p>
         </div>
-        <div className="bg-slate-50 text-slate-700 px-5 py-3 rounded-xl font-bold border border-slate-200 flex items-center gap-2 shadow-sm">
-          <Clock className="w-5 h-5 text-blue-500" />
-          {new Date().toLocaleDateString('ar-EG', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="num inline-flex items-center gap-2 rounded-[3px] border border-line bg-paper px-3.5 py-2.5 text-sm font-bold text-ink-600">
+            <Clock className="h-4 w-4 text-brand-700" />
+            {new Date().toLocaleDateString("ar-EG", {
+              weekday: "long",
+              year: "numeric",
+              month: "long",
+              day: "numeric",
+            })}
+          </span>
+          <Link
+            href="/orders"
+            className="inline-flex items-center gap-2 rounded-[4px] border border-ink-900 bg-brand-700 px-4 py-2.5 text-sm font-bold text-white shadow-[3px_3px_0_#1c2a22] transition-all duration-150 hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[4px_4px_0_#1c2a22]"
+          >
+            إدارة الطلبات
+            <ArrowLeft className="h-4 w-4" />
+          </Link>
         </div>
-      </motion.div>
+      </div>
 
       {/* كروت الإحصائيات */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
         {stats.map((stat, index) => (
           <motion.div
-            key={index}
-            initial={{ opacity: 0, y: 20 }}
+            key={stat.title}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
+            transition={{ delay: index * 0.06 }}
           >
-            <Card className="border-slate-200 shadow-sm hover:shadow-md transition-all duration-300 relative overflow-hidden bg-white rounded-2xl group">
-              <div className={`absolute right-0 top-0 w-1.5 h-full ${stat.bg.replace('bg-', 'bg-').replace('50', '500')}`}></div>
-              <CardHeader className="flex flex-row items-center justify-between pb-2 space-y-0 pt-6">
-                <CardTitle className="text-sm font-bold text-slate-500 uppercase tracking-wider">
+            <div className="ticket ticket-hover h-full p-4 md:p-5">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-sm font-bold text-ink-500">
                   {stat.title}
-                </CardTitle>
-                <div className={`${stat.bg} p-3 rounded-xl border ${stat.border} group-hover:scale-110 transition-transform duration-300`}>
-                  <stat.icon className={`h-5 w-5 ${stat.color}`} />
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-black text-slate-800 mt-2">{stat.value}</div>
-              </CardContent>
-            </Card>
+                </span>
+                <span
+                  className={`grid h-9 w-9 place-items-center rounded-[3px] border ${stat.bg} ${stat.border} ${stat.color}`}
+                >
+                  <stat.icon className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="num mt-3 font-display text-2xl font-bold text-ink-900 md:text-3xl">
+                {stat.value}
+              </div>
+              <p className="mt-3 border-t border-dashed border-line pt-2 text-[11px] font-bold text-ink-400">
+                محدث لحظيًا
+              </p>
+            </div>
           </motion.div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 gap-8 xl:grid-cols-3">
         {/* رسم بياني للمبيعات */}
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.3 }}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
           className="xl:col-span-2"
         >
-          <Card className="border-slate-200 shadow-sm bg-white rounded-2xl h-full">
-            <CardHeader>
-              <CardTitle className="text-xl font-bold flex items-center gap-2 text-slate-800">
-                <TrendingUp className="text-blue-500" />
-                تحليل المبيعات
+          <Card className="h-full gap-4 rounded-[4px] border-line bg-surface py-5 shadow-ticket">
+            <CardHeader className="border-b border-line pb-4">
+              <CardTitle className="flex items-center gap-2 font-display text-lg font-bold text-ink-900">
+                <TrendingUp className="h-5 w-5 text-brand-700" />
+                المبيعات خلال آخر 7 أيام
               </CardTitle>
-              <CardDescription className="text-slate-500 font-medium">نظرة عامة على مبيعات الأيام الأخيرة</CardDescription>
+              <CardDescription className="text-sm text-ink-500">
+                مجموع قيمة الطلبات غير الملغية لكل يوم
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="h-[350px] w-full mt-4">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="colorSales" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                        <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
-                      </linearGradient>
-                    </defs>
-                    <XAxis dataKey="date" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
-                    <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value} ج`} />
-                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
-                    <Tooltip 
-                      contentStyle={{ backgroundColor: '#fff', borderRadius: '12px', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1)' }}
-                      itemStyle={{ color: '#1e293b', fontWeight: 'bold' }}
-                    />
-                    <Area type="monotone" dataKey="sales" name="المبيعات" stroke="#3b82f6" strokeWidth={3} fillOpacity={1} fill="url(#colorSales)" />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
+              {hasSales ? (
+                <div className="mt-2 h-[320px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart
+                      data={chartData}
+                      margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
+                    >
+                      <defs>
+                        <linearGradient
+                          id="colorSales"
+                          x1="0"
+                          y1="0"
+                          x2="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="5%"
+                            stopColor="#a93327"
+                            stopOpacity={0.3}
+                          />
+                          <stop
+                            offset="95%"
+                            stopColor="#a93327"
+                            stopOpacity={0}
+                          />
+                        </linearGradient>
+                      </defs>
+                      <XAxis
+                        dataKey="date"
+                        stroke="#94a3b8"
+                        fontSize={12}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+                      <YAxis
+                        stroke="#94a3b8"
+                        fontSize={12}
+                        tickLine={false}
+                        axisLine={false}
+                        tickFormatter={(value) => `${value}`}
+                      />
+                      <CartesianGrid
+                        strokeDasharray="3 3"
+                        vertical={false}
+                        stroke="#e2e8f0"
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#fff",
+                          borderRadius: "12px",
+                          border: "1px solid #e2e8f0",
+                          boxShadow: "0 4px 6px -1px rgb(0 0 0 / 0.1)",
+                          direction: "rtl",
+                        }}
+                        itemStyle={{ color: "#1e293b", fontWeight: "bold" }}
+                        formatter={(value) => [
+                          `${money(Number(value))} ج.م`,
+                          "المبيعات",
+                        ]}
+                      />
+                      <Area
+                        type="monotone"
+                        dataKey="sales"
+                        name="المبيعات"
+                        stroke="#a93327"
+                        strokeWidth={3}
+                        fillOpacity={1}
+                        fill="url(#colorSales)"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <div className="flex h-[320px] flex-col items-center justify-center gap-3 text-center">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-50">
+                    <TrendingUp className="h-7 w-7 text-slate-300" />
+                  </div>
+                  <p className="font-bold text-slate-600">
+                    لا توجد مبيعات خلال آخر 7 أيام
+                  </p>
+                  <p className="text-sm font-medium text-slate-400">
+                    سيظهر الرسم البياني تلقائيًا عند وصول أول طلب.
+                  </p>
+                </div>
+              )}
             </CardContent>
           </Card>
         </motion.div>
 
         {/* أحدث الطلبات */}
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.4 }}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.26 }}
           className="xl:col-span-1"
         >
-          <Card className="border-slate-200 shadow-sm bg-white rounded-2xl h-full flex flex-col">
-            <CardHeader className="border-b border-slate-100 pb-4">
-              <CardTitle className="text-xl font-bold flex items-center gap-2 text-slate-800">
-                <Clock className="text-amber-500" />
+          <Card className="flex h-full flex-col gap-4 rounded-[4px] border-line bg-surface py-5 shadow-ticket">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 border-b border-line pb-4">
+              <CardTitle className="flex items-center gap-2 font-display text-lg font-bold text-ink-900">
+                <Clock className="h-5 w-5 text-brand-700" />
                 أحدث الطلبات
               </CardTitle>
+                              <Link
+                href="/orders"
+                className="text-xs font-bold text-brand-700 hover:text-brand-800"
+              >
+                عرض الكل
+              </Link>
             </CardHeader>
-            <CardContent className="p-0 flex-1">
-              <div className="divide-y divide-slate-100">
-                {recentOrders.length > 0 ? recentOrders.map((order: any, idx: number) => (
-                  <div key={idx} className="p-4 hover:bg-slate-50 transition-colors flex justify-between items-center">
-                    <div>
-                      <p className="font-bold text-slate-800">{order.customerName}</p>
-                      <p className="text-sm text-slate-500 mt-1 font-medium">{order.area}</p>
+            <CardContent className="flex-1 p-0">
+              <div className="divide-y divide-line">
+                {recentOrders.length > 0 ? (
+                  recentOrders.map((order: any) => (
+                    <div
+                      key={order._id}
+                      className="flex items-center justify-between gap-3 p-4 transition-colors hover:bg-paper"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate font-bold text-ink-900">
+                          {order.customerName}
+                        </p>
+                        <p className="mt-0.5 truncate text-sm text-ink-500">
+                          {order.area}
+                        </p>
+                      </div>
+                      <div className="shrink-0 text-left">
+                        <p className="num font-bold text-ink-900">
+                          {money(order.totalAmount)} ج.م
+                        </p>
+                        <span
+                          className={`mt-1 inline-block rounded-[3px] border border-line px-2 py-1 text-[11px] font-bold ${
+                            statusStyles[order.status] ||
+                            "bg-paper text-ink-600"
+                          }`}
+                        >
+                          {order.status}
+                        </span>
+                      </div>
                     </div>
-                    <div className="text-left">
-                      <p className="font-black text-blue-600">{order.totalAmount} ج.م</p>
-                      <span className={`text-xs font-bold px-2 py-1 rounded-md mt-1 inline-block ${
-                        order.status === 'معلق' ? 'bg-amber-100 text-amber-700' :
-                        order.status === 'وصل' ? 'bg-emerald-100 text-emerald-700' :
-                        'bg-blue-100 text-blue-700'
-                      }`}>
-                        {order.status}
-                      </span>
-                    </div>
+                  ))
+                ) : (
+                  <div className="p-8 text-center">
+                    <p className="font-medium text-slate-500">
+                      لا توجد طلبات حديثة
+                    </p>
                   </div>
-                )) : (
-                  <div className="p-8 text-center text-slate-500 font-medium">لا توجد طلبات حديثة</div>
                 )}
               </div>
             </CardContent>
@@ -232,46 +379,44 @@ export default function DashboardPage() {
         </motion.div>
       </div>
 
-      {/* ملخص المناطق */}
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5 }}
-        className="grid grid-cols-1 gap-8"
-      >
-        <Card className="border-slate-200 shadow-sm bg-white rounded-2xl">
-          <CardHeader className="border-b border-slate-100 pb-4">
-            <CardTitle className="text-xl font-bold flex items-center gap-2 text-slate-800">
-              <MapPinned className="text-violet-500" />
-              المناطق الأكثر طلباً
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-0">
-            {areas?.length === 0 ? (
-              <div className="p-10 text-center space-y-4">
-                <div className="bg-slate-50 w-16 h-16 rounded-full flex items-center justify-center mx-auto">
-                  <MapPinned className="h-8 w-8 text-slate-300" />
+      {/* مناطق التوصيل */}
+      <Card className="gap-4 rounded-[4px] border-line bg-surface py-5 shadow-ticket">
+        <CardHeader className="border-b border-line pb-4">
+          <CardTitle className="flex items-center gap-2 font-display text-lg font-bold text-ink-900">
+            <MapPinned className="h-5 w-5 text-brand-700" />
+            مناطق التوصيل
+          </CardTitle>
+          <CardDescription className="text-sm text-ink-500">
+            المناطق المتاحة ورسوم التوصيل الخاصة بها
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-0">
+          {!areas?.length ? (
+            <div className="space-y-3 p-10 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-50">
+                <MapPinned className="h-7 w-7 text-slate-300" />
+              </div>
+              <p className="font-medium text-slate-500">
+                لا توجد مناطق تغطية حالياً
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
+              {areas.slice(0, 4).map((area: any) => (
+                <div
+                  key={area._id}
+                  className="flex flex-col gap-3 border border-line bg-paper p-4 transition-colors hover:border-ink-400"
+                >
+                  <span className="font-bold text-ink-900">{area.name}</span>
+                  <span className="num w-fit rounded-[3px] border border-brand-200 bg-brand-50 px-2.5 py-1 text-sm font-bold text-brand-700">
+                    {money(area.deliveryPrice)} ج.م توصيل
+                  </span>
                 </div>
-                <p className="text-slate-500 font-medium">لا توجد مناطق تغطية حالياً</p>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 p-6">
-                {areas?.slice(0, 4).map((area: any) => (
-                  <div
-                    key={area._id}
-                    className="flex flex-col p-4 bg-slate-50 rounded-xl border border-slate-100 hover:border-violet-200 hover:shadow-sm transition-all"
-                  >
-                    <span className="font-bold text-slate-800 text-lg mb-2">{area.name}</span>
-                    <span className="bg-violet-100 text-violet-700 px-3 py-1.5 rounded-lg text-sm font-bold w-fit">
-                      {area.deliveryPrice} ج.م توصيل
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </motion.div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 }

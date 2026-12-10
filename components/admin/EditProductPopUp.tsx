@@ -17,7 +17,7 @@ export default function EditProductPopUp({ product }: { product: any }) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" size="sm" className="text-blue-600">
+        <Button variant="outline" size="sm" className="text-brand-600">
           <Edit className="ml-2 h-4 w-4" /> تعديل
         </Button>
       </DialogTrigger>

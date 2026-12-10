@@ -10,8 +10,8 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { useAreas } from "@/hooks/useAreas";
-import { Trash2, Edit, MapPin, Truck, Loader2 } from "lucide-react";
-// import { Switch } from "@/components/ui/switch";
+import { Trash2, MapPin, Truck } from "lucide-react";
+import EditAreaPopUp from "./EditAreaPopUp";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,13 +28,13 @@ const AreasTable = () => {
   const { areas, deleteArea } = useAreas();
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden" dir="rtl">
+    <div className="ticket overflow-hidden" dir="rtl">
       <Table>
-        <TableHeader className="bg-slate-50 border-b border-slate-100">
-          <TableRow className="hover:bg-transparent border-slate-100">
-            <TableHead className="text-right font-bold text-slate-500">المنطقة</TableHead>
-            <TableHead className="text-right font-bold text-slate-500">سعر التوصيل</TableHead>
-            <TableHead className="text-center font-bold text-slate-500">الإجراءات</TableHead>
+        <TableHeader className="border-b border-line bg-paper-deep">
+          <TableRow className="border-line hover:bg-transparent">
+            <TableHead className="text-right font-bold text-ink-600">المنطقة</TableHead>
+            <TableHead className="text-right font-bold text-ink-600">سعر التوصيل</TableHead>
+            <TableHead className="text-center font-bold text-ink-600">الإجراءات</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -42,7 +42,7 @@ const AreasTable = () => {
             <TableRow>
               <TableCell
                 colSpan={3}
-                className="h-24 text-center text-slate-500"
+                className="h-24 text-center text-ink-500"
               >
                 لا توجد مناطق مضافة حالياً.
               </TableCell>
@@ -51,39 +51,42 @@ const AreasTable = () => {
             areas?.map((area: any) => (
               <TableRow
                 key={area._id}
-                className="hover:bg-slate-50/80 transition-all duration-300 border-slate-100 group"
+                className="group border-line transition-colors hover:bg-paper"
               >
                 <TableCell className="font-medium">
-                  <div className="flex items-center gap-2 font-bold text-slate-800 group-hover:text-indigo-600 transition-colors">
-                    <MapPin className="h-4 w-4 text-slate-400 group-hover:text-indigo-500 transition-colors" />
+                  <div className="flex items-center gap-2 font-bold text-ink-900">
+                    <MapPin className="h-4 w-4 text-ink-400" />
                     {area.name}
                   </div>
                 </TableCell>
                 <TableCell>
-                  <div className="inline-flex items-center gap-1.5 bg-indigo-50 text-indigo-700 px-3 py-1 rounded-lg text-sm font-bold border border-indigo-100/50">
+                  <div className="num inline-flex items-center gap-1.5 rounded-[3px] border border-brand-200 bg-brand-50 px-2.5 py-1 text-sm font-bold text-brand-700">
                     <Truck className="h-4 w-4" />
                     {area.deliveryPrice} ج.م
                   </div>
                 </TableCell>
                 <TableCell className="text-center">
                   <div className="flex justify-center gap-2">
+                    {/* تعديل المنطقة */}
+                    <EditAreaPopUp area={area} />
+
                     {/* حذف المنطقة */}
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-9 w-9 p-0 bg-transparent border-transparent hover:border-red-200 text-slate-400 hover:text-red-600 hover:bg-red-50 transition-all rounded-lg"
+                          className="h-9 w-9 rounded-[3px] border-transparent bg-transparent p-0 text-ink-400 transition-colors hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700"
                         >
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </AlertDialogTrigger>
-                      <AlertDialogContent className="bg-white border-slate-200" dir="rtl">
+                      <AlertDialogContent className="rounded-[4px] border-line bg-surface" dir="rtl">
                         <AlertDialogHeader>
-                          <AlertDialogTitle className="text-right text-slate-900">
+                          <AlertDialogTitle className="text-right font-display text-ink-900">
                             تأكيد حذف المنطقة
                           </AlertDialogTitle>
-                          <AlertDialogDescription className="text-right text-slate-500">
+                          <AlertDialogDescription className="text-right text-ink-500">
                             هل أنت متأكد من حذف منطقة "{area.name}"؟ سيؤثر هذا
                             على خيارات التوصيل المتاحة للعملاء.
                           </AlertDialogDescription>
@@ -91,11 +94,11 @@ const AreasTable = () => {
                         <AlertDialogFooter className="flex-row-reverse gap-2">
                           <AlertDialogAction
                             onClick={() => deleteArea(area._id)}
-                            className="bg-red-600 hover:bg-red-700 font-bold text-white border-0 shadow-sm"
+                            className="rounded-[3px] border border-brand-800 bg-brand-700 font-bold text-white hover:bg-brand-800"
                           >
                             تأكيد الحذف
                           </AlertDialogAction>
-                          <AlertDialogCancel className="bg-white border-slate-200 text-slate-700 hover:bg-slate-50">إلغاء</AlertDialogCancel>
+                          <AlertDialogCancel className="rounded-[3px] border-line bg-surface text-ink-700 hover:bg-paper">إلغاء</AlertDialogCancel>
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>

@@ -19,7 +19,7 @@ export function Spinner({ size = "md", className, text }: SpinnerProps) {
     <div className="flex flex-col items-center justify-center gap-3">
       <Loader2
         className={cn(
-          "animate-spin text-blue-600",
+          "animate-spin text-brand-600",
           sizeClasses[size],
           className,
         )}

@@ -146,9 +146,9 @@ const OfferPopUp = () => {
           <div className="space-y-2">
             <Label>صورة العرض</Label>
             {!preview ? (
-              <label className="flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
-                <Upload className="w-8 h-8 text-gray-400 mb-2" />
-                <p className="text-xs text-gray-500">ارفع صورة العرض هنا</p>
+              <label className="flex h-32 w-full cursor-pointer flex-col items-center justify-center rounded-[3px] border-2 border-dashed border-line bg-paper transition-colors hover:border-brand-300 hover:bg-brand-50/50">
+                <Upload className="mb-2 h-8 w-8 text-ink-400" />
+                <p className="text-xs text-ink-500">ارفع صورة العرض هنا</p>
                 <input
                   type="file"
                   className="hidden"
